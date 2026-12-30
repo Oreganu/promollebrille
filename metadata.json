@@ -1,0 +1,6 @@
+{
+  "name": "Pegel",
+  "description": "Lokale Promille- & Drink-Tracking-App mit erweiterter Watson-Berechnung, interaktivem Promille-Graphen, 0,5-/0,0-Meilensteinen, Favoriten, Kosten-Tracking und Benachrichtigungen.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

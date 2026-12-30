@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">Pegel</string>
+    <string name="nav_pegel">Pegel</string>
+    <string name="nav_drinks">Drinks</string>
+    <string name="nav_history">Verlauf</string>
+    <string name="nav_profile">Profil</string>
+
+    <string name="disclaimer_short">Nur ein Richtwert — kein Atemalkoholtest. Don\'t drink &amp; drive.</string>
+    <string name="disclaimer_full">Die berechneten Promillewerte basieren auf der erweiterten Watson-Formel mit Resorptionskinetik und dienen ausschließlich als unverbindlicher Richtwert. Stoffwechsel, Medikamente, Schlaf und Nahrung beeinflussen den echten Wert stark. Führe unter Alkoholeinfluss niemals ein Fahrzeug.</string>
+
+    <string name="notification_channel_name">Promille-Meilensteine</string>
+    <string name="notification_channel_desc">Erinnert dich, sobald dein berechneter Wert 0,5 ‰ oder 0,0 ‰ erreicht.</string>
+    <string name="notification_title_05">Unter 0,5 ‰ erreicht</string>
+    <string name="notification_body_05">Dein geschätzter Wert sollte jetzt wieder unter 0,5 ‰ liegen. Achte auf dich!</string>
+    <string name="notification_title_00">0,0 ‰ erreicht</string>
+    <string name="notification_body_00">Dein geschätzter Alkoholpegel ist wieder vollständig abgebaut (0,0 ‰).</string>
+
+    <string name="cd_add_drink">Drink hinzufügen</string>
+    <string name="cd_edit_drink">Drink bearbeiten</string>
+    <string name="cd_delete_drink">Drink löschen</string>
+    <string name="cd_favorite_icon">Favorit</string>
+    <string name="cd_night_wave_banner">Abstrakte Nacht-Wellen-Grafik</string>
+    <string name="cd_back">Zurück</string>
+    <string name="cd_close">Schließen</string>
+    <string name="cd_reset_scrub">Auswahl zurücksetzen</string>
+</resources>
