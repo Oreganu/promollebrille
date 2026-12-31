@@ -10,10 +10,10 @@
 
     <string name="notification_channel_name">Promille-Meilensteine</string>
     <string name="notification_channel_desc">Erinnert dich, sobald dein berechneter Wert 0,5 ‰ oder 0,0 ‰ erreicht.</string>
-    <string name="notification_title_05">Unter 0,5 ‰ erreicht</string>
-    <string name="notification_body_05">Dein geschätzter Wert sollte jetzt wieder unter 0,5 ‰ liegen. Achte auf dich!</string>
-    <string name="notification_title_00">0,0 ‰ erreicht</string>
-    <string name="notification_body_00">Dein geschätzter Alkoholpegel ist wieder vollständig abgebaut (0,0 ‰).</string>
+    <string name="notification_title_05">Rechnerisch ca. 0,5 ‰</string>
+    <string name="notification_body_05">Nur eine grobe Schätzung (kein Atemalkoholtest). Führe unter Alkoholeinfluss niemals ein Fahrzeug.</string>
+    <string name="notification_title_00">Rechnerisch 0,0 ‰</string>
+    <string name="notification_body_00">Rechnerisch 0,0 ‰ — nur eine Schätzung, kein Freibrief zum Fahren.</string>
 
     <string name="cd_add_drink">Drink hinzufügen</string>
     <string name="cd_edit_drink">Drink bearbeiten</string>

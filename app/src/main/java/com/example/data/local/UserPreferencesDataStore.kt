@@ -43,7 +43,7 @@ class UserPreferencesDataStore(private val context: Context) {
             ageYears = (prefs[Keys.AGE_YEARS] ?: 26).coerceIn(16, 100),
             defaultStomachState = StomachState.entries.find { it.name == stomachName }
                 ?: StomachState.NORMAL,
-            eliminationRatePerHour = (prefs[Keys.ELIMINATION_RATE] ?: 0.12).coerceIn(0.08, 0.20),
+            eliminationRatePerHour = (prefs[Keys.ELIMINATION_RATE] ?: 0.10).coerceIn(0.08, 0.15),
             notifyAt05 = prefs[Keys.NOTIFY_05] ?: false,
             notifyAt00 = prefs[Keys.NOTIFY_00] ?: false,
             onboardingDone = prefs[Keys.ONBOARDING_DONE] ?: false
@@ -60,7 +60,7 @@ class UserPreferencesDataStore(private val context: Context) {
                 ageYears = prefs[Keys.AGE_YEARS] ?: 26,
                 defaultStomachState = StomachState.entries.find { it.name == prefs[Keys.DEFAULT_STOMACH] }
                     ?: StomachState.NORMAL,
-                eliminationRatePerHour = prefs[Keys.ELIMINATION_RATE] ?: 0.12,
+                eliminationRatePerHour = prefs[Keys.ELIMINATION_RATE] ?: 0.10,
                 notifyAt05 = prefs[Keys.NOTIFY_05] ?: false,
                 notifyAt00 = prefs[Keys.NOTIFY_00] ?: false,
                 onboardingDone = prefs[Keys.ONBOARDING_DONE] ?: false
@@ -71,7 +71,7 @@ class UserPreferencesDataStore(private val context: Context) {
             prefs[Keys.SEX] = updated.sex.name
             prefs[Keys.AGE_YEARS] = updated.ageYears.coerceIn(16, 100)
             prefs[Keys.DEFAULT_STOMACH] = updated.defaultStomachState.name
-            prefs[Keys.ELIMINATION_RATE] = updated.eliminationRatePerHour.coerceIn(0.08, 0.20)
+            prefs[Keys.ELIMINATION_RATE] = updated.eliminationRatePerHour.coerceIn(0.08, 0.15)
             prefs[Keys.NOTIFY_05] = updated.notifyAt05
             prefs[Keys.NOTIFY_00] = updated.notifyAt00
             prefs[Keys.ONBOARDING_DONE] = updated.onboardingDone

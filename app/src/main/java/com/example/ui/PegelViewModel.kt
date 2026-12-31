@@ -16,6 +16,7 @@ import com.example.data.StomachState
 import com.example.data.UserProfile
 import com.example.domain.BacCalculator
 import com.example.notifications.BacAlertScheduler
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -62,15 +64,26 @@ class PegelViewModel(
     private val _events = MutableSharedFlow<PegelEvent>(extraBufferCapacity = 8)
     val events = _events.asSharedFlow()
 
-    val uiState: StateFlow<PegelUiState> = combine(
+    // Re-group historical sessions only when drinks or profile change (not on every 30s clock tick)
+    private val sessionsFlow = combine(
         repository.allDrinks,
+        repository.userProfile
+    ) { drinks, profile ->
+        Triple(drinks, profile, BacCalculator.groupIntoSessions(drinks, profile))
+    }.flowOn(Dispatchers.Default)
+
+    val uiState: StateFlow<PegelUiState> = combine(
+        sessionsFlow,
         repository.allFavorites,
-        repository.userProfile,
         nowTicker,
         selectedMetric
-    ) { drinks, favorites, profile, now, metric ->
-        val sessions = BacCalculator.groupIntoSessions(drinks, profile)
-        val snapshot = BacCalculator.calculateLiveSnapshot(drinks, profile, now)
+    ) { (drinks, profile, sessions), favorites, now, metric ->
+        val snapshot = BacCalculator.calculateLiveSnapshot(
+            allDrinks = drinks,
+            profile = profile,
+            nowMillis = now,
+            precomputedSessions = sessions
+        )
         val weeklyStats = BacCalculator.buildLast7DaysStats(drinks, sessions, now)
 
         val currentDrinks = if (snapshot.sessionStartMillis != null) {
@@ -94,11 +107,12 @@ class PegelViewModel(
             weeklyStats = weeklyStats,
             selectedStatMetric = metric
         )
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = PegelUiState()
-    )
+    }.flowOn(Dispatchers.Default)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = PegelUiState()
+        )
 
     init {
         viewModelScope.launch {

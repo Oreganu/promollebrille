@@ -102,19 +102,29 @@ object BacCalculator {
 
         val rawGroups = mutableListOf<MutableList<DrinkEntry>>()
         var currentGroup = mutableListOf<DrinkEntry>()
+        var currentGroupEnd = 0L
 
         for (drink in sorted) {
             if (currentGroup.isEmpty()) {
                 currentGroup.add(drink)
+                currentGroupEnd = estimateGroupZeroMillis(currentGroup, distVol, elimPerMin)
                 continue
             }
-            val groupEnd = estimateGroupZeroMillis(currentGroup, distVol, elimPerMin)
-            // Keep drinks in same evening if still sobering or within 60 min after reaching 0.0‰
-            if (drink.timestampMillis <= groupEnd + 60 * MINUTE_MS) {
-                currentGroup.add(drink)
-            } else {
+            // Fast path: more than 36h after the last drink is guaranteed to be a new session
+            val lastDrinkTs = currentGroup.last().timestampMillis
+            if (drink.timestampMillis > lastDrinkTs + 36 * 60 * MINUTE_MS ||
+                drink.timestampMillis > currentGroupEnd + 60 * MINUTE_MS
+            ) {
                 rawGroups.add(currentGroup)
                 currentGroup = mutableListOf(drink)
+                currentGroupEnd = estimateGroupZeroMillis(currentGroup, distVol, elimPerMin)
+            } else {
+                currentGroup.add(drink)
+                // Stack added elimination time conservatively (O(1) per drink) so consecutive drinks stay grouped
+                val addedElimMs = ((drink.pureAlcoholGrams * drink.stomachState.resorptionFactor / distVol) / elimPerMin * MINUTE_MS).toLong()
+                val baseEnd = max(currentGroupEnd, drink.timestampMillis)
+                val absEnd = drink.timestampMillis + (drink.stomachState.absorptionMinutes * MINUTE_MS).toLong()
+                currentGroupEnd = max(baseEnd + addedElimMs, absEnd)
             }
         }
         if (currentGroup.isNotEmpty()) rawGroups.add(currentGroup)
@@ -222,18 +232,20 @@ object BacCalculator {
 
     /**
      * Calculates the live snapshot at [nowMillis] for the active drinking session (if any).
+     * Accepts optional [precomputedSessions] to avoid re-grouping the full history on every tick.
      */
     fun calculateLiveSnapshot(
         allDrinks: List<DrinkEntry>,
         profile: UserProfile,
-        nowMillis: Long
+        nowMillis: Long,
+        precomputedSessions: List<EveningSessionSummary>? = null
     ): BacSnapshot {
         val factorR = computeDistributionFactorR(profile)
         if (allDrinks.isEmpty()) return BacSnapshot.sober(nowMillis, factorR)
 
         val distVol = computeDistributionVolumeKg(profile)
         val elimPerMin = profile.eliminationRatePerHour / 60.0
-        val sessions = groupIntoSessions(allDrinks, profile)
+        val sessions = precomputedSessions ?: groupIntoSessions(allDrinks, profile)
 
         // Active session: either still above 0 at nowMillis, has drinks within last 30 min after 0,
         // or contains a drink in the very near future/just logged

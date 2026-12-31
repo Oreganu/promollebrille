@@ -90,4 +90,27 @@ class BacCalculatorTest {
         )
         assertEquals(14.0, snap.totalEveningCost, 0.001)
     }
+
+    @Test
+    fun `default profile uses conservative elimination rate and groups stacked drinks`() {
+        val defaults = UserProfile()
+        assertEquals(0.10, defaults.eliminationRatePerHour, 0.0001)
+
+        val base = 1_700_000_000_000L
+        val drinks = listOf(
+            DrinkEntry(1, "Bier 1", DrinkCategory.BEER, 500, 5.0, 4.5, base, StomachState.NORMAL),
+            DrinkEntry(2, "Bier 2", DrinkCategory.BEER, 500, 5.0, 4.5, base + 2 * 60 * 60_000L, StomachState.NORMAL),
+            DrinkEntry(3, "Nächster Abend", DrinkCategory.WINE, 200, 12.0, 6.0, base + 24 * 60 * 60_000L, StomachState.NORMAL)
+        )
+
+        val sessions = BacCalculator.groupIntoSessions(drinks, defaults)
+        assertEquals("Expected 2 separate evenings", 2, sessions.size)
+        val snap = BacCalculator.calculateLiveSnapshot(
+            allDrinks = drinks,
+            profile = defaults,
+            nowMillis = base + 24 * 60 * 60_000L + 10 * 60_000L,
+            precomputedSessions = sessions
+        )
+        assertEquals(1, snap.activeDrinkCount)
+    }
 }

@@ -335,13 +335,13 @@ fun ProfileScreen(
                                 )
                             }
                             Slider(
-                                value = profile.eliminationRatePerHour.toFloat(),
+                                value = profile.eliminationRatePerHour.toFloat().coerceIn(0.08f, 0.15f),
                                 onValueChange = { raw ->
                                     val rounded = (raw * 100.0).roundToInt() / 100.0
                                     onUpdateProfile(null, null, null, null, null, rounded, null, null)
                                 },
-                                valueRange = 0.08f..0.18f,
-                                steps = 9,
+                                valueRange = 0.08f..0.15f,
+                                steps = 6,
                                 colors = SliderDefaults.colors(
                                     thumbColor = MintCyan,
                                     activeTrackColor = MintCyan
@@ -349,7 +349,7 @@ fun ProfileScreen(
                                 modifier = Modifier.testTag("profile_elim_rate_slider")
                             )
                             Text(
-                                text = "Konservativ: 0,10 ‰/h · Standard: 0,12 ‰/h · Schnell: 0,15 ‰/h",
+                                text = "Konservativ & empfohlen: 0,10 ‰/h · Höhere Werte können zu optimistisch sein.",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = TextMuted
                             )

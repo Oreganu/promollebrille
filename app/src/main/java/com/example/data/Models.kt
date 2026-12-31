@@ -31,7 +31,7 @@ data class UserProfile(
     val sex: BiologicalSex = BiologicalSex.MALE,
     val ageYears: Int = 26,
     val defaultStomachState: StomachState = StomachState.NORMAL,
-    val eliminationRatePerHour: Double = 0.12,
+    val eliminationRatePerHour: Double = 0.10,
     val notifyAt05: Boolean = false,
     val notifyAt00: Boolean = false,
     val onboardingDone: Boolean = false
